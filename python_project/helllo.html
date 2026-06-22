@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather API Test</title>
+</head>
+<body>
+
+<h1>Weather API Test</h1>
+
+<script>
+class WeatherClient {
+    constructor(baseUrl = 'http://localhost:8000/api') {
+        this.baseUrl = baseUrl;
+    }
+
+    async getAllWeather() {
+        try {
+            const response = await fetch(`${this.baseUrl}/weather/`);
+            return await response.json();
+        } catch (error) {
+            console.error('getAllWeather error:', error);
+        }
+    }
+
+    async getWeatherByCity(city) {
+        try {
+            const response = await fetch(
+                `${this.baseUrl}/weather/by_city/?city=${city}`
+            );
+            return await response.json();
+        } catch (error) {
+            console.error('getWeatherByCity error:', error);
+        }
+    }
+
+    async getWeatherById(weatherId) {
+        try {
+            const response = await fetch(
+                `${this.baseUrl}/weather/${weatherId}/`
+            );
+            return await response.json();
+        } catch (error) {
+            console.error('getWeatherById error:', error);
+        }
+    }
+
+    async createWeather(city, temperature, condition, humidity, windSpeed) {
+        try {
+            const response = await fetch(`${this.baseUrl}/weather/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    city,
+                    temperature,
+                    condition,
+                    humidity,
+                    wind_speed: windSpeed
+                })
+            });
+
+            return await response.json();
+        } catch (error) {
+            console.error('createWeather error:', error);
+        }
+    }
+
+    async updateWeather(weatherId, updates) {
+        try {
+            const response = await fetch(
+                `${this.baseUrl}/weather/${weatherId}/`,
+                {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(updates)
+                }
+            );
+
+            return await response.json();
+        } catch (error) {
+            console.error('updateWeather error:', error);
+        }
+    }
+
+    async deleteWeather(weatherId) {
+        try {
+            const response = await fetch(
+                `${this.baseUrl}/weather/${weatherId}/`,
+                {
+                    method: 'DELETE'
+                }
+            );
+
+            return response.status === 204;
+        } catch (error) {
+            console.error('deleteWeather error:', error);
+        }
+    }
+
+    async fetchMultipleCities(cities) {
+        return Promise.all(
+            cities.map(city => this.getWeatherByCity(city))
+        );
+    }
+}
+
+const api = new WeatherClient();
+
+async function testMethods() {
+
+    console.log('=== GET ALL ===');
+    const allWeather = await api.getAllWeather();
+    console.log(allWeather);
+
+    console.log('=== GET BY CITY ===');
+    const cityWeather = await api.getWeatherByCity('Tashkent');
+    console.log(cityWeather);
+
+    console.log('=== GET BY ID ===');
+    const weatherById = await api.getWeatherById(1);
+    console.log(weatherById);
+
+    console.log('=== CREATE ===');
+    const created = await api.createWeather(
+        'Samarkand',
+        30,
+        'Sunny',
+        40,
+        12
+    );
+    console.log(created);
+
+    if (created && created.id) {
+
+        console.log('=== UPDATE ===');
+        const updated = await api.updateWeather(
+            created.id,
+            {
+                temperature: 35,
+                humidity: 50
+            }
+        );
+        console.log(updated);
+
+        console.log('=== DELETE ===');
+        const deleted = await api.deleteWeather(created.id);
+        console.log('Deleted:', deleted);
+    }
+
+    console.log('=== MULTIPLE CITIES ===');
+    const cities = await api.fetchMultipleCities([
+        'Tashkent',
+        'Samarkand',
+        'Bukhara'
+    ]);
+    console.log(cities);
+}
+
+testMethods();
+</script>
+
+</body>
+</html>

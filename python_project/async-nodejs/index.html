@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Async/Await Weather Client</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      padding: 30px;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+
+    .buttons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    button {
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-success {
+      background: #48bb78;
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #38a169;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(72, 187, 120, 0.4);
+    }
+
+    .btn-warning {
+      background: #f6ad55;
+      color: white;
+    }
+
+    .btn-warning:hover {
+      background: #ed8936;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(237, 137, 54, 0.4);
+    }
+
+    .btn-danger {
+      background: #f56565;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #e53e3e;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(245, 101, 101, 0.4);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .output {
+      background: #f7fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 5px;
+      padding: 20px;
+      min-height: 200px;
+      max-height: 500px;
+      overflow-y: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      color: #2d3748;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .output-title {
+      font-weight: bold;
+      color: #667eea;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .status {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .status.loading {
+      background: #bee3f8;
+      color: #2c5282;
+    }
+
+    .status.success {
+      background: #c6f6d5;
+      color: #22543d;
+    }
+
+    .status.error {
+      background: #fed7d7;
+      color: #742a2a;
+    }
+
+    .city-input {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .city-input input {
+      flex: 1;
+      padding: 10px;
+      border: 2px solid #e2e8f0;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+
+    .city-input input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .info-section {
+      background: #edf2f7;
+      padding: 15px;
+      border-radius: 5px;
+      margin-bottom: 20px;
+      border-left: 4px solid #667eea;
+    }
+
+    .info-section h3 {
+      color: #2d3748;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .info-section p {
+      color: #4a5568;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌤️ Weather API - Async/Await Client</h1>
+    <p class="subtitle">
+      JavaScript client demonstrating async/await, promises, and timeout operations
+    </p>
+
+    <div class="info-section">
+      <h3>📋 About This Demo</h3>
+      <p>
+        This client demonstrates async/await operations with two promises using fetch API endpoints. All operations are non-blocking and demonstrate modern JavaScript async patterns including timeouts and concurrent operations.
+      </p>
+    </div>
+
+    <div class="city-input">
+      <input
+        type="text"
+        id="cityInput"
+        placeholder="Enter city name (e.g., New York, London)"
+      />
+      <button class="btn-primary" onclick="fetchByCity()">Fetch City</button>
+    </div>
+
+    <div class="buttons-grid">
+      <button class="btn-primary" onclick="fetchAllWeather()">
+        Fetch All Weather
+      </button>
+      <button class="btn-success" onclick="createWeather()">
+        Create Weather
+      </button>
+      <button class="btn-warning" onclick="fetchMultipleCities()">
+        Fetch Multiple Cities
+      </button>
+      <button class="btn-danger" onclick="clearOutput()">Clear Output</button>
+    </div>
+
+    <div>
+      <div class="output-title">Console Output:</div>
+      <div class="output" id="output">Waiting for operations...</div>
+    </div>
+
+    <div id="status"></div>
+  </div>
+
+  <script>
+    class WeatherClient {
+      constructor(baseUrl = 'http://localhost:8000/api') {
+        this.baseUrl = baseUrl;
+      }
+
+      async getAllWeather() {
+        try {
+          const response = await fetch(`${this.baseUrl}/weather/`);
+          if (response.status === 200) {
+            return await response.json();
+          } else {
+            console.error(`Error: ${response.status}`);
+            return null;
+          }
+        } catch (error) {
+          console.error('Fetch error:', error);
+          return null;
+        }
+      }
+
+      async getWeatherByCity(city) {
+        try {
+          const response = await fetch(
+            `${this.baseUrl}/weather/by_city/?city=${city}`
+          );
+          if (response.status === 200) {
+            return await response.json();
+          } else {
+            console.error(`Error: ${response.status}`);
+            return null;
+          }
+        } catch (error) {
+          console.error('Fetch error:', error);
+          return null;
+        }
+      }
+
+      async getWeatherById(weatherId) {
+        try {
+          const response = await fetch(
+            `${this.baseUrl}/weather/${weatherId}/`
+          );
+          if (response.status === 200) {
+            return await response.json();
+          } else {
+            console.error(`Error: ${response.status}`);
+            return null;
+          }
+        } catch (error) {
+          console.error('Fetch error:', error);
+          return null;
+        }
+      }
+
+      async createWeather(city, temperature, condition, humidity, windSpeed) {
+        try {
+          const data = {
+            city,
+            temperature,
+            condition,
+            humidity,
+            wind_speed: windSpeed,
+          };
+          const response = await fetch(`${this.baseUrl}/weather/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+          });
+          if (response.status === 201) {
+            return await response.json();
+          } else {
+            console.error(`Error: ${response.status}`);
+            return null;
+          }
+        } catch (error) {
+          console.error('Fetch error:', error);
+          return null;
+        }
+      }
+
+      async fetchMultipleCities(cities) {
+        const promises = cities.map((city) => this.getWeatherByCity(city));
+        return Promise.all(promises);
+      }
+    }
+
+    const client = new WeatherClient();
+    let outputElement = document.getElementById('output');
+    let statusElement = document.getElementById('status');
+
+    function log(message) {
+      outputElement.textContent += message + '\n';
+      outputElement.scrollTop = outputElement.scrollHeight;
+    }
+
+    function clearOutput() {
+      outputElement.textContent = '';
+      statusElement.textContent = '';
+    }
+
+    function showStatus(message, type) {
+      statusElement.textContent = message;
+      statusElement.className = `status ${type}`;
+    }
+
+    async function fetchAllWeather() {
+      clearOutput();
+      showStatus('Loading...', 'loading');
+      log('📊 Fetching all weather...\n');
+
+      const result = await client.getAllWeather();
+      if (result) {
+        log(JSON.stringify(result, null, 2));
+        showStatus('✓ Fetch completed successfully!', 'success');
+      } else {
+        log('❌ Failed to fetch data');
+        showStatus('✗ Fetch failed', 'error');
+      }
+    }
+
+    async function fetchByCity() {
+      const city = document.getElementById('cityInput').value.trim();
+      if (!city) {
+        showStatus('Please enter a city name', 'error');
+        return;
+      }
+
+      clearOutput();
+      showStatus('Loading...', 'loading');
+      log(`🏙️ Fetching weather for ${city}...\n`);
+
+      const result = await client.getWeatherByCity(city);
+      if (result) {
+        log(JSON.stringify(result, null, 2));
+        showStatus('✓ Fetch completed successfully!', 'success');
+      } else {
+        log(`❌ City not found or error occurred`);
+        showStatus('✗ Fetch failed', 'error');
+      }
+    }
+
+    async function createWeather() {
+      clearOutput();
+      showStatus('Loading...', 'loading');
+      log('✍️ Creating weather records...\n');
+
+      const cityData = [
+        ['New York', 25.5, 'Sunny', 65, 10.0],
+        ['London', 15.2, 'Rainy', 80, 15.5],
+      ];
+
+      for (const [city, temp, condition, humidity, wind] of cityData) {
+        log(`Creating: ${city}...`);
+        const result = await client.createWeather(
+          city,
+          temp,
+          condition,
+          humidity,
+          wind
+        );
+        if (result) {
+          log(JSON.stringify(result, null, 2) + '\n');
+        } else {
+          log(`Failed to create ${city}\n`);
+        }
+      }
+
+      showStatus('✓ Weather records created!', 'success');
+    }
+
+    async function fetchMultipleCities() {
+      clearOutput();
+      showStatus('Loading...', 'loading');
+      const cities = ['New York', 'London', 'Paris'];
+      log(`🌍 Fetching weather for multiple cities (Promise.all):\n`);
+      log(`Cities: ${cities.join(', ')}\n`);
+
+      const results = await client.fetchMultipleCities(cities);
+      cities.forEach((city, index) => {
+        log(`\n📍 ${city}:`);
+        if (results[index]) {
+          log(JSON.stringify(results[index], null, 2));
+        } else {
+          log('Not found or error');
+        }
+      });
+
+      showStatus('✓ All cities fetched!', 'success');
+    }
+
+    log('✅ Weather Client initialized and ready!');
+    log('Click any button to start an async operation...');
+  </script>
+</body>
+</html>
